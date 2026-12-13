@@ -1,0 +1,93 @@
+<!doctype html>
+<!--
+  The same component and the same stylesheet, in English. It is here so the suite can show that
+  every assertion takes the direction as an argument and holds both ways: the sidebar is expected
+  on the left, the arrow is expected not to be flipped, and the Arabic customer name is an
+  isolated right-to-left run inside a left-to-right line.
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" data-testid="sidebar">
+    <div class="brand">Projects</div>
+    <ul class="nav">
+      <li><a href="#" aria-current="page">Projects</a></li>
+      <li><a href="#">Clients</a></li>
+      <li><a href="#">Team</a></li>
+      <li><a href="#">Reports</a></li>
+    </ul>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <h1>Projects</h1>
+      <div class="actions">
+        <button class="icon-button" type="button" aria-label="Search" data-testid="search-button">
+          <svg class="icon icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+        </button>
+        <button class="icon-button" type="button" aria-label="Notifications" data-testid="bell-button">
+          <svg class="icon icon-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 15V10a6 6 0 1 0-12 0v5l-2 3h16z"></path>
+            <path d="M10 21h4"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="card">
+        <h2 class="card-title" data-testid="card-title">Review Landing Page for <bdi class="customer" dir="rtl" data-testid="customer">مؤسسة الندى</bdi> 4120</h2>
+
+        <ul class="meta">
+          <li class="meta-row">
+            <span class="bullet" data-testid="bullet"></span>
+            <span class="meta-label" data-testid="meta-label">In progress</span>
+          </li>
+          <li class="meta-row">
+            <span class="bullet"></span>
+            <span class="meta-label">Due 2027-01-20</span>
+          </li>
+        </ul>
+
+        <dl class="contact">
+          <dt>Account owner</dt>
+          <dd data-testid="owner">Layla Hajj</dd>
+          <dt>Phone</dt>
+          <dd><bdi class="phone" dir="ltr" data-testid="phone">+962 79 123 4567</bdi></dd>
+        </dl>
+
+        <div class="stats">
+          <div>
+            <span class="stat-value" data-testid="done-count">12</span>
+            <span class="stat-label">tasks done</span>
+          </div>
+          <div>
+            <span class="stat-value" data-testid="total-count">48</span>
+            <span class="stat-label">tasks total</span>
+          </div>
+          <div>
+            <span class="stat-value"><bdi>25%</bdi></span>
+            <span class="stat-label">complete</span>
+          </div>
+        </div>
+
+        <a class="next" href="#" data-testid="next-link">
+          View tasks
+          <svg class="icon icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="4" y1="12" x2="19" y2="12"></line>
+            <polyline points="13,6 19,12 13,18"></polyline>
+          </svg>
+        </a>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

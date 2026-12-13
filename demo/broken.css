@@ -1,0 +1,34 @@
+/* The CSS half of the planted defects. Loaded after styles.css, so every rule here replaces a
+   logical property with the physical one a developer reaches for first. */
+
+/* DEFECT 1: the flip was meant for .icon-arrow and was typed on .icon-bell. The arrow that means
+   "onward" now points the way it points in English, and a bell that has no direction is
+   mirrored. One slip, two defects on screen. */
+[dir='rtl'] .icon-arrow {
+  scale: 1 1;
+}
+
+[dir='rtl'] .icon-bell {
+  transform: scaleX(-1);
+}
+
+/* DEFECT 2: margin-right instead of margin-inline-end. In Arabic the bullet sits on the right of
+   its label, so the gap is placed on the outside of the pair and the two end up touching. */
+.bullet {
+  margin-inline-end: 0;
+  margin-right: 12px;
+}
+
+/* DEFECT 3: direction: ltr left behind on the title, which happens whenever an interface was
+   built in English first. The words are still the right words; the line is assembled in the
+   wrong order. */
+.card-title {
+  direction: ltr;
+}
+
+/* DEFECT 4: left: 0 instead of inset-inline-start: 0. The content keeps its logical padding on
+   the right, so the sidebar lands on the far side of the page and covers the card. */
+.sidebar {
+  inset-inline-start: auto;
+  left: 0;
+}

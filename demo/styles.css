@@ -1,0 +1,207 @@
+/* A small dashboard, written logical-first: every inline offset, margin and padding below uses a
+   logical property, so the same stylesheet lays the page out in Arabic and in English. */
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #1b2330;
+  --muted: #5d6b7f;
+  --line: #e3e7ee;
+  --accent: #1f6feb;
+  --accent-soft: #eaf2ff;
+  --sidebar-width: 224px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* The sidebar is pinned to the start of the line: the right in Arabic, the left in English. */
+.sidebar {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--sidebar-width);
+  padding: 20px 18px;
+  background: var(--surface);
+  border-inline-end: 1px solid var(--line);
+}
+
+.shell {
+  padding-inline-start: var(--sidebar-width);
+  min-height: 100vh;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 17px;
+  margin-block-end: 22px;
+}
+
+.nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav li {
+  margin-block-end: 2px;
+}
+
+.nav a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav a[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 28px;
+  background: var(--surface);
+  border-block-end: 1px solid var(--line);
+}
+
+.topbar h1 {
+  font-size: 19px;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.content {
+  padding: 28px;
+}
+
+.card {
+  max-width: 680px;
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.card-title {
+  font-size: 17px;
+  margin: 0 0 14px;
+}
+
+.meta {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  padding-block: 3px;
+}
+
+/* The gap between the bullet and its label. In Arabic the bullet is on the right, so the gap
+   belongs to the bullet's inline end. */
+.bullet {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-inline-end: 12px;
+}
+
+.meta-label {
+  color: var(--muted);
+}
+
+.contact {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0 0 18px;
+  padding-block: 14px;
+  border-block: 1px solid var(--line);
+}
+
+.contact dt {
+  color: var(--muted);
+}
+
+.contact dd {
+  margin: 0;
+}
+
+.stats {
+  display: flex;
+  gap: 22px;
+  margin-block-end: 20px;
+}
+
+.stat-value {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* A directional icon has to point the other way when the page runs right to left. An icon with
+   no direction of its own (search, bell) is left alone. */
+[dir='rtl'] .icon-arrow {
+  scale: -1 1;
+}

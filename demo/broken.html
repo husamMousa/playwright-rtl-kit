@@ -1,0 +1,108 @@
+<!doctype html>
+<!--
+  The same page as correct.html, with six defects planted in it. Each one is a mistake that ships
+  in real right-to-left interfaces, and each one is caught by one of the assertions in src/.
+
+  Note what is NOT wrong here: lang, dir, the markup structure and the Arabic copy are all
+  correct, and the page passes expectDocumentDirection. That is the point of this file.
+
+  1. demo/broken.css: the horizontal flip sits on the wrong icon class, so the arrow that means
+     "onward" still points the way it does in English, and the bell is mirrored for no reason.
+  2. demo/broken.css: the gap between a bullet and its label is written as margin-right, so in
+     Arabic it lands on the outside of the pair and the two touch.
+  3. demo/broken.css: direction: ltr is left on the card title, so a mixed Arabic and English
+     line is laid out in the wrong reading order.
+  4. demo/broken.css: the fixed sidebar is pinned with left: 0, so it covers the content and
+     sits at the end of the line instead of the start.
+  5. Below: the phone number is not isolated, so the bidi algorithm reorders its groups.
+  6. Below: one statistic uses Arabic-Indic digits while the rest of the page uses Latin ones.
+-->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة المشاريع (فيها عيوب)</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="broken.css">
+</head>
+<body>
+  <aside class="sidebar" data-testid="sidebar">
+    <div class="brand">لوحة المشاريع</div>
+    <ul class="nav">
+      <li><a href="#" aria-current="page">المشاريع</a></li>
+      <li><a href="#">العملاء</a></li>
+      <li><a href="#">الفريق</a></li>
+      <li><a href="#">التقارير</a></li>
+    </ul>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <h1>المشاريع</h1>
+      <div class="actions">
+        <button class="icon-button" type="button" aria-label="بحث" data-testid="search-button">
+          <svg class="icon icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+        </button>
+        <button class="icon-button" type="button" aria-label="الإشعارات" data-testid="bell-button">
+          <svg class="icon icon-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 15V10a6 6 0 1 0-12 0v5l-2 3h16z"></path>
+            <path d="M10 21h4"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="card">
+        <h2 class="card-title" data-testid="card-title">مراجعة Landing Page للعميل 4120</h2>
+
+        <ul class="meta">
+          <li class="meta-row">
+            <span class="bullet" data-testid="bullet"></span>
+            <span class="meta-label" data-testid="meta-label">قيد التنفيذ</span>
+          </li>
+          <li class="meta-row">
+            <span class="bullet"></span>
+            <span class="meta-label">تسليم في 2027-01-20</span>
+          </li>
+        </ul>
+
+        <dl class="contact">
+          <dt>مسؤول الحساب</dt>
+          <dd data-testid="owner">ليلى الحاج</dd>
+          <dt>الهاتف</dt>
+          <!-- DEFECT 5: no <bdi dir="ltr"> around the number. -->
+          <dd><span class="phone" data-testid="phone">+962 79 123 4567</span></dd>
+        </dl>
+
+        <div class="stats">
+          <div>
+            <span class="stat-value" data-testid="done-count">12</span>
+            <span class="stat-label">مهمة مكتملة</span>
+          </div>
+          <div>
+            <!-- DEFECT 6: Arabic-Indic digits on a screen whose other numbers are Latin. -->
+            <span class="stat-value" data-testid="total-count">٤٨</span>
+            <span class="stat-label">مهمة كلياً</span>
+          </div>
+          <div>
+            <span class="stat-value"><bdi>25%</bdi></span>
+            <span class="stat-label">نسبة الإنجاز</span>
+          </div>
+        </div>
+
+        <a class="next" href="#" data-testid="next-link">
+          عرض المهام
+          <svg class="icon icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="4" y1="12" x2="19" y2="12"></line>
+            <polyline points="13,6 19,12 13,18"></polyline>
+          </svg>
+        </a>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

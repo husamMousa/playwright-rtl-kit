@@ -37,7 +37,7 @@ the text content, and the first two are one slip seen from both sides:
 | The arrow meaning "onward" still points the way it points in English | the flip was typed on the wrong icon class | `expectMirrored` |
 | The notification bell is mirrored for no reason | the same slip, seen from the other side | `expectNotMirrored` |
 | The phone number `+962 79 123 4567` is painted as `4567 123 79 962+` | no `<bdi dir="ltr">` around it | `expectIsolated`, `visualText` |
-| The title puts the number in front of the word it belongs to | `direction: ltr` left on the heading from the English build | `expectReadingOrder` |
+| The title's blocks are laid out in the opposite order, so the sentence starts at the far left | `direction: ltr` left on the heading from the English build | `expectReadingOrder` |
 | One statistic shows `٤٨` while the others show `12` and `25%` | one number formatted on the server, the rest in the browser | `expectLatinDigits`, `expectSingleDigitSystem` |
 | The sidebar sits on the left and covers the content | `left: 0` instead of `inset-inline-start: 0` | `expectAtInlineStart` |
 | The bullet and its label touch, with the gap outside the pair | `margin-right` instead of `margin-inline-end` | `expectInlineGap` |
@@ -57,10 +57,12 @@ direction, and the groups come out in reverse while every digit inside a group s
 
 **On-screen reading order.** A line of Arabic, English and a number is assembled at layout time.
 Every word can be present and correct and the line can still be put on screen in an order nobody
-reading that language would say. Worse, the result is not simply the English order: on the broken
-page, `direction: ltr` makes the engine keep `للعميل 4120` together as one right-to-left block and
-put the number first inside it, so the number lands in front of the word it belongs to. You cannot
-reason this out from the markup. You have to measure it.
+reading that language would say. Worse, the result is not the English order either. On the
+broken page `direction: ltr` splits the line into three blocks, مراجعة, Landing Page and
+للعميل 4120, and each block keeps its own internal order: the last one stays a right-to-left
+island, number and all. Only the order of the blocks flips, so the word the sentence starts with
+becomes the leftmost thing on screen. Nothing is reversed and nothing is mangled, which is what
+makes it easy to miss. You cannot reason this out from the markup. You have to measure it.
 
 **Icon mirroring.** Icons that carry a direction (next, back, send, undo, reply) have to point the
 other way; icons that do not (search, bell, check, close) have to be left alone. The flip can be

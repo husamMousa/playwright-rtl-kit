@@ -41,16 +41,24 @@ jobs:
 
       # The HTML report every time, so a green run is readable too: it carries the message each
       # assertion produced when it caught its planted defect. Traces only when something failed.
+      #
+      # include-hidden-files matters here: both folders start with a dot, and the upload action
+      # treats dot-prefixed paths as hidden and skips them without failing the job. Without this
+      # the artifacts are silently never uploaded.
       - if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: report-${{ matrix.browser }}
           path: .report/
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 14
 
       - if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: traces-${{ matrix.browser }}
           path: .results/
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 14

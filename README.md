@@ -1,5 +1,7 @@
 # playwright-rtl-kit
 
+[![tests](https://github.com/husamMousa/playwright-rtl-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/husamMousa/playwright-rtl-kit/actions/workflows/ci.yml)
+
 Playwright assertions for right-to-left interfaces: a whole-page audit that finds every layout
 pinned to a physical side, plus per-element checks for bidi isolation, on-screen reading order,
 icon mirroring, logical spacing and digit systems.

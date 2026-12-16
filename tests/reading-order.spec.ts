@@ -3,7 +3,7 @@
 // language would say them in. The only way to check it is to measure where the glyphs landed.
 
 import { expect, test } from '@playwright/test'
-import { expectReadingOrder, expectRunReadsLtr, runBox } from '../src'
+import { expectReadingOrder, expectRunReadsLtr, runBox, visualLines } from '../src'
 import { expectCaught, openDemo } from './support/demo'
 
 // "مراجعة Landing Page للعميل 4120", in the order a reader says it.
@@ -34,4 +34,33 @@ test('the broken title holds every run, with the line assembled the other way', 
   const client = await runBox(el.cardTitle, 'للعميل')
   expect(first.left, 'the first word of the line should not be its leftmost word')
     .toBeLessThan(client.left)
+})
+
+test('a wrapped paragraph is read line by line, not as one long row', async ({ page }) => {
+  const el = await openDemo(page, 'correct')
+  const lines = await visualLines(el.summary)
+  expect(lines.length, 'the summary should wrap').toBeGreaterThan(1)
+
+  // Across lines, reading order means "later line comes after earlier line", and only within a
+  // line does right to left apply. Sorting every character of the paragraph by x, which is what
+  // a line-blind implementation does, would interleave the lines into nonsense.
+  await expectReadingOrder(el.summary, ['تمت مراجعة', 'Call to Action', '768', 'محاولة'], 'rtl')
+  await expectRunReadsLtr(el.summary, 'Call to Action')
+  await expectRunReadsLtr(el.summary, '768')
+})
+
+test('the same paragraph in English reads left to right across its lines', async ({ page }) => {
+  const el = await openDemo(page, 'english')
+  const lines = await visualLines(el.summary)
+  expect(lines.length).toBeGreaterThan(1)
+  await expectReadingOrder(el.summary, ['The page', 'Call to Action', '768', 'attempt'], 'ltr')
+})
+
+test('a run that wraps onto the next line is still read left to right', async ({ page }) => {
+  const el = await openDemo(page, 'correct')
+  // Narrowing the card forces the Latin run to break across two lines. Its second line starts
+  // further left than its first ends, which a naive left-to-right check would call a failure.
+  await page.locator('.card').evaluate(card => card.style.setProperty('max-width', '260px'))
+  await expectRunReadsLtr(el.summary, 'Call to Action')
+  expect((await visualLines(el.summary)).length, 'it really did wrap further').toBeGreaterThan(3)
 })

@@ -3,7 +3,7 @@
 import { expect, type Locator } from '@playwright/test'
 import type { Direction, PollOptions } from './types'
 
-const ISOLATING = ['isolate', 'isolate-override', 'plaintext']
+export const ISOLATING = ['isolate', 'isolate-override', 'plaintext']
 
 /**
  * Bidi isolation (<bdi>, or any element with a `dir` attribute): its content is laid out on its

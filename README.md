@@ -1,7 +1,8 @@
 # playwright-rtl-kit
 
-Playwright assertions for right-to-left interfaces: bidi isolation, on-screen reading order, icon
-mirroring, logical spacing and digit systems.
+Playwright assertions for right-to-left interfaces: a whole-page audit that finds every layout
+pinned to a physical side, plus per-element checks for bidi isolation, on-screen reading order,
+icon mirroring, logical spacing and digit systems.
 
 Every check measures the rendered page, the computed styles and the positions of the glyphs that
 were actually painted, so it holds whatever framework or component library produced the result.
@@ -73,6 +74,85 @@ so the only reliable reading is the accumulated transform of the element and all
 up with two of them on one screen more often than with the wrong one, because one number came
 formatted from the server and another from `Intl.NumberFormat`.
 
+## The whole-page check
+
+Start here, because it is the one assertion that works on a screen nobody has written
+right-to-left tests for yet:
+
+```ts
+await expectMirrorsCleanly(page)
+```
+
+A layout built with logical properties is its own mirror. Flip the document's direction and every
+box lands exactly on its reflection, because `margin-inline-start` and `inset-inline-start` know
+which way the line runs. A layout built with `margin-left`, `left`, `padding-right`,
+`text-align: left` or `float: left` does not move, because those properties do not.
+
+So the audit measures every element, flips `<html>`, measures again, and reports whatever did not
+land on its reflection. One call covers the whole class of defect without an assertion written per
+element.
+
+"Exactly" is not a figure of speech. On the correct demo page, in both Chromium and WebKit, every
+element lands on its mirror with an offset of **0px**. There is nothing approximate about it, which
+is what makes a 2px default tolerance generous rather than lenient.
+
+It then reads the page's own stylesheets to name the rule behind each finding, so the failure tells
+a developer which line of CSS to change:
+
+```
+3 element(s) did not mirror when the document direction was flipped:
+
+.sidebar { left: 0px }  in broken.css
+    use instead: inset-inline-start or inset-inline-end
+    pins 1 element:
+      aside[data-testid="sidebar"]  1056px off (x=0, mirror would be x=1056)
+
+.bullet { margin-right: 12px }  in broken.css
+    use instead: margin-inline-start or margin-inline-end
+    pins 2 elements:
+      span[data-testid="bullet"]  12px off (x=982, mirror would be x=994)
+      span.bullet  12px off (x=982, mirror would be x=994)
+```
+
+Findings are grouped by cause and collapsed by containment. One rule that pins fifty list items is
+printed once with the fifty listed under it, and a container that moved does not report its
+children as well, because they were only carried along.
+
+`mirrorReport(page, options)` returns the findings as data if you want to do something else with
+them. Both take:
+
+```ts
+await expectMirrorsCleanly(page, {
+  tolerance: 2,                      // pixels an element may sit from its reflection
+  ignore: ['.leaflet-container'],    // things allowed not to mirror, with their contents
+  within: 'main',                    // audit one region instead of the whole body
+  explain: true,                     // look through the stylesheets for the cause
+  includeInline: false               // see the note below
+})
+```
+
+An element can also opt out in the markup with `data-rtl-ignore`, which is the right place for it
+when the exception belongs to the component rather than to the test.
+
+The audit leaves the page exactly as it found it, direction and layout, and the suite asserts that
+too.
+
+### What it does not audit, and why
+
+Inline level boxes are skipped by default. The mirror principle holds for box layout, not for the
+bidi reordering that happens inside a line. An Arabic name sitting in an English sentence
+legitimately lands somewhere other than its reflection when the paragraph direction flips, because
+the whole line is reassembled by the bidi algorithm, not merely moved. Reporting that would be
+reporting correct behaviour as a defect.
+
+Inline spacing is what `expectInlineGap` is for, and inline ordering is what `expectReadingOrder`
+is for. If you want the audit to include inline boxes anyway, pass `includeInline: true` and expect
+to need a longer `ignore` list.
+
+The inside of an `<svg>` is skipped for the same kind of reason: an icon is drawn in its own
+coordinate system and is not meant to mirror internally. The `<svg>` element's own box is still
+measured, and `expectMirrored` is what checks whether the icon itself was flipped.
+
 ## The assertions
 
 ```ts
@@ -142,6 +222,11 @@ reader of that language says them in, and checks that they were laid out that wa
 await expectReadingOrder(title, ['مراجعة', 'Landing Page', 'للعميل', '4120'], 'rtl')
 ```
 
+Everything in this group is line aware. Text that wraps is read line by line from the top, and
+only within a line does right to left apply, which is how a person reads it. `visualLines(locator)`
+returns one string per rendered line if you want them apart, and a run that wrapped across two
+lines is still checked correctly.
+
 `expectRunReadsLtr(locator, run)` checks that one run of Latin letters or digits reads left to
 right inside itself, wherever on the line it ended up. Use it next to `expectReadingOrder` to tell
 the two failures apart: a line assembled in the wrong order, and a run that was itself reversed.
@@ -188,6 +273,40 @@ await expectSingleDigitSystem(page.locator('body'))
 `nonLatinDigits(text)` and `digitSystems(text)` are plain functions over a string, so they can be
 unit tested without a browser.
 
+## The same checks as matchers
+
+Every assertion also exists as a Playwright matcher. Import `expect` from the kit instead of from
+`@playwright/test` and you get Playwright's own matchers plus these:
+
+```ts
+import { test } from '@playwright/test'
+import { expect } from './rtl-kit'
+
+await expect(page).toMirrorCleanly()
+await expect(nextIcon).toBeMirrored()
+await expect(bellIcon).not.toBeMirrored()
+await expect(phone).toBeIsolated('ltr')
+await expect(title).toReadInOrder(['مراجعة', 'Landing Page', '4120'], 'rtl')
+await expect(title).toReadLeftToRight('Landing Page')
+await expect(sidebar).toBeAtInlineStart('rtl')
+await expect(bullet).toBeSpacedFrom(label, 'rtl', 8)
+await expect(page.locator('body')).toUseLatinDigits()
+await expect(page.locator('body')).toUseOneDigitSystem()
+```
+
+`.not` works on all of them, which is how an icon that must not flip is written. The matchers and
+the plain functions are the same code and the same failure messages, so use whichever reads better
+in your suite.
+
+The messages are written for the person who has to fix the defect, not for the person who wrote
+the test:
+
+```
+Expected the element to be an isolated ltr run, but it computes direction: rtl and
+unicode-bidi: normal. Wrap it in <bdi dir="ltr">, or give it a dir attribute, so the
+text around it cannot reorder it.
+```
+
 ## Running it
 
 ```
@@ -226,11 +345,16 @@ Then write against your own screens:
 
 ```ts
 import { expect, test } from '@playwright/test'
-import { expectDocumentDirection, expectIsolated, expectReadingOrder, visualText } from './rtl-kit'
+import {
+  expectDocumentDirection, expectIsolated, expectMirrorsCleanly, expectReadingOrder, visualText
+} from './rtl-kit'
 
 test('the invoice screen reads correctly in Arabic', async ({ page }) => {
   await page.goto('/invoices/1042')
   await expectDocumentDirection(page, 'rtl')
+
+  // One line that covers the whole screen, before any element is named.
+  await expectMirrorsCleanly(page)
 
   const total = page.getByTestId('invoice-total')
   await expectIsolated(total.locator('bdi'), 'ltr')
@@ -292,6 +416,26 @@ These are the real messages, from a run of the correct page's assertions against
     Received:    0
 ```
 
+And from the whole-page audit, which names the CSS rule rather than the element:
+
+```
+  7) the page is its own mirror
+
+    Error:
+    3 element(s) did not mirror when the document direction was flipped:
+
+    .sidebar { left: 0px }  in broken.css
+        use instead: inset-inline-start or inset-inline-end
+        pins 1 element:
+          aside[data-testid="sidebar"]  1056px off (x=0, mirror would be x=1056)
+
+    .bullet { margin-right: 12px }  in broken.css
+        use instead: margin-inline-start or margin-inline-end
+        pins 2 elements:
+          span[data-testid="bullet"]  12px off (x=982, mirror would be x=994)
+          span.bullet  12px off (x=982, mirror would be x=994)
+```
+
 The useful part is that each message names the defect rather than a selector. "Received: 1" on a
 mirroring check tells a developer the arrow was not flipped. `"456712379962+"` tells them the phone
 number lost its isolation, and shows them what the user saw.
@@ -315,10 +459,19 @@ assert their contents instead.
 ## Layout
 
 ```
-src/            the assertions, one file per kind of defect, re-exported from src/index.ts
-demo/           correct.html, broken.html, english.html, one shared stylesheet, a static server
-tests/          the suite: every assertion against the correct page and against the broken one
-docs/           the screenshots used above, regenerated by tools/screenshots.mjs
+src/
+  mirror-audit.ts   the whole-page check and the stylesheet scan that explains its findings
+  reading-order.ts  character positions, visual text, run order, all line aware
+  isolation.ts      bidi isolation
+  mirroring.ts      the accumulated horizontal flip of an element and its ancestors
+  spacing.ts        gaps measured in reading order
+  direction.ts      document direction and inline placement
+  digits.ts         digit systems
+  matchers.ts       the same checks as Playwright matchers
+  index.ts          everything, re-exported
+demo/             correct.html, broken.html, english.html, one shared stylesheet, a static server
+tests/            the suite: every assertion against the correct page and against the broken one
+docs/             the screenshots used above, regenerated by tools/screenshots.mjs
 ```
 
 `demo/english.html` is the same component and the same stylesheet in English. It is there because

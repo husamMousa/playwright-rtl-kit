@@ -15,6 +15,7 @@ export async function openDemo(page: Page, name: DemoPage): Promise<Elements> {
 export interface Elements {
   sidebar: Locator
   cardTitle: Locator
+  summary: Locator
   bullet: Locator
   metaLabel: Locator
   phone: Locator
@@ -32,6 +33,7 @@ function elements(page: Page): Elements {
   return {
     sidebar: at('sidebar'),
     cardTitle: at('card-title'),
+    summary: at('summary'),
     bullet: at('bullet'),
     metaLabel: at('meta-label'),
     phone: at('phone'),
